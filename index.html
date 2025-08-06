@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 MoodBoard.AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .mood-card {
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .color-pulse {
+            animation: colorPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes colorPulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .emoji-float {
+            animation: emojiFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes emojiFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        
+        .typing-indicator {
+            display: inline-block;
+            animation: typing 1.5s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-white mb-4">🧠 MoodBoard.AI</h1>
+            <p class="text-xl text-white/80 max-w-2xl mx-auto">
+                Transform your emotions into beautiful visual expressions. Type how you feel and watch the magic happen.
+            </p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="mood-card rounded-2xl p-8 mb-8 max-w-2xl mx-auto">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-white font-medium mb-3 text-lg">How are you feeling right now?</label>
+                    <textarea 
+                        id="moodInput" 
+                        placeholder="I'm feeling excited about the weekend, but also a bit anxious about work tomorrow..."
+                        class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent resize-none"
+                        rows="4"
+                    ></textarea>
+                </div>
+                
+                <button 
+                    id="generateBtn"
+                    class="w-full bg-white text-purple-600 font-semibold py-4 px-8 rounded-xl hover:bg-white/90 transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white/50"
+                >
+                    ✨ Generate My MoodBoard
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden text-center text-white mb-8">
+            <div class="inline-flex items-center space-x-2">
+                <div class="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                <span class="ml-4 text-lg">Analyzing your mood<span class="typing-indicator">...</span></span>
+            </div>
+        </div>
+
+        <!-- MoodBoard Results -->
+        <div id="moodBoard" class="hidden space-y-8">
+            <!-- Color Palette -->
+            <div class="mood-card rounded-2xl p-8 fade-in">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    🎨 Your Mood Palette
+                </h2>
+                <div id="colorPalette" class="flex flex-wrap gap-4 justify-center">
+                    <!-- Colors will be generated here -->
+                </div>
+            </div>
+
+            <!-- Emoji Expression -->
+            <div class="mood-card rounded-2xl p-8 fade-in">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    😊 Emotional Expression
+                </h2>
+                <div id="emojiMash" class="text-center text-6xl space-x-4">
+                    <!-- Emojis will be generated here -->
+                </div>
+            </div>
+
+            <!-- Keywords -->
+            <div class="mood-card rounded-2xl p-8 fade-in">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    🏷️ Mood Keywords
+                </h2>
+                <div id="keywords" class="flex flex-wrap gap-3 justify-center">
+                    <!-- Keywords will be generated here -->
+                </div>
+            </div>
+
+            <!-- Inspirational Quote -->
+            <div class="mood-card rounded-2xl p-8 fade-in">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    💭 Your Mood Quote
+                </h2>
+                <div id="quote" class="text-center">
+                    <blockquote class="text-xl text-white/90 italic mb-4" id="quoteText">
+                        <!-- Quote will be generated here -->
+                    </blockquote>
+                    <cite class="text-white/70" id="quoteAuthor">
+                        <!-- Author will be generated here -->
+                    </cite>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center space-x-4">
+                <button 
+                    id="newMoodBtn"
+                    class="bg-white/20 text-white font-semibold py-3 px-6 rounded-xl hover:bg-white/30 transition-all duration-300 border border-white/30"
+                >
+                    🔄 Create New MoodBoard
+                </button>
+                <button 
+                    id="shareBtn"
+                    class="bg-white text-purple-600 font-semibold py-3 px-6 rounded-xl hover:bg-white/90 transition-all duration-300"
+                >
+                    📤 Share My Mood
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mood analysis data
+        const moodData = {
+            happy: {
+                colors: ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'],
+                emojis: ['😊', '🌟', '🎉', '☀️', '🌈'],
+                keywords: ['Joyful', 'Bright', 'Energetic', 'Optimistic', 'Radiant'],
+                quotes: [
+                    { text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama" },
+                    { text: "The purpose of our lives is to be happy.", author: "Dalai Lama" },
+                    { text: "Happiness is a choice, not a result.", author: "Ralph Marston" }
+                ]
+            },
+            sad: {
+                colors: ['#6C7B7F', '#4A90E2', '#7B68EE', '#9370DB', '#B0C4DE'],
+                emojis: ['😢', '🌧️', '💙', '🌙', '🕊️'],
+                keywords: ['Melancholy', 'Reflective', 'Gentle', 'Quiet', 'Contemplative'],
+                quotes: [
+                    { text: "Tears are words that need to be written.", author: "Paulo Coelho" },
+                    { text: "The way sadness works is one of the strange riddles of the world.", author: "Lemony Snicket" },
+                    { text: "Every human walks around with a certain kind of sadness.", author: "Haruki Murakami" }
+                ]
+            },
+            anxious: {
+                colors: ['#FF7F50', '#FFA500', '#FFB347', '#FFCCCB', '#E6E6FA'],
+                emojis: ['😰', '⚡', '🌪️', '💭', '🔄'],
+                keywords: ['Restless', 'Uncertain', 'Intense', 'Swirling', 'Electric'],
+                quotes: [
+                    { text: "Anxiety is the dizziness of freedom.", author: "Søren Kierkegaard" },
+                    { text: "You have been assigned this mountain to show others it can be moved.", author: "Mel Robbins" },
+                    { text: "Calm mind brings inner strength and self-confidence.", author: "Dalai Lama" }
+                ]
+            },
+            excited: {
+                colors: ['#FF1493', '#FF4500', '#FFD700', '#32CD32', '#FF69B4'],
+                emojis: ['🚀', '⭐', '🎊', '🔥', '💫'],
+                keywords: ['Dynamic', 'Vibrant', 'Electric', 'Passionate', 'Explosive'],
+                quotes: [
+                    { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+                    { text: "Enthusiasm is excitement with inspiration, motivation, and a pinch of creativity.", author: "Bo Bennett" },
+                    { text: "Nothing great was ever achieved without enthusiasm.", author: "Ralph Waldo Emerson" }
+                ]
+            },
+            calm: {
+                colors: ['#87CEEB', '#98FB98', '#F0F8FF', '#E0FFFF', '#F5FFFA'],
+                emojis: ['🧘', '🌿', '💚', '🕯️', '🌊'],
+                keywords: ['Peaceful', 'Serene', 'Balanced', 'Tranquil', 'Centered'],
+                quotes: [
+                    { text: "Peace comes from within. Do not seek it without.", author: "Buddha" },
+                    { text: "In the midst of movement and chaos, keep stillness inside of you.", author: "Deepak Chopra" },
+                    { text: "Calmness is the cradle of power.", author: "Josiah Gilbert Holland" }
+                ]
+            },
+            angry: {
+                colors: ['#DC143C', '#FF0000', '#B22222', '#8B0000', '#FF6347'],
+                emojis: ['😠', '🔥', '⚡', '💢', '🌋'],
+                keywords: ['Intense', 'Fiery', 'Powerful', 'Raw', 'Explosive'],
+                quotes: [
+                    { text: "Anger is an acid that can do more harm to the vessel in which it is stored than to anything on which it is poured.", author: "Mark Twain" },
+                    { text: "For every minute you remain angry, you give up sixty seconds of peace of mind.", author: "Ralph Waldo Emerson" },
+                    { text: "Holding on to anger is like grasping a hot coal with the intent of throwing it at someone else.", author: "Buddha" }
+                ]
+            }
+        };
+
+        // Sentiment analysis function
+        function analyzeMood(text) {
+            const lowerText = text.toLowerCase();
+            
+            // Define mood keywords
+            const moodKeywords = {
+                happy: ['happy', 'joy', 'excited', 'great', 'amazing', 'wonderful', 'fantastic', 'good', 'positive', 'cheerful', 'delighted', 'thrilled'],
+                sad: ['sad', 'down', 'depressed', 'blue', 'melancholy', 'gloomy', 'upset', 'disappointed', 'heartbroken', 'lonely'],
+                anxious: ['anxious', 'worried', 'nervous', 'stressed', 'overwhelmed', 'panic', 'fear', 'uncertain', 'restless', 'tense'],
+                excited: ['excited', 'thrilled', 'pumped', 'energetic', 'enthusiastic', 'eager', 'passionate', 'motivated', 'inspired'],
+                calm: ['calm', 'peaceful', 'relaxed', 'serene', 'tranquil', 'zen', 'balanced', 'centered', 'quiet', 'still'],
+                angry: ['angry', 'mad', 'furious', 'irritated', 'frustrated', 'annoyed', 'rage', 'livid', 'outraged']
+            };
+
+            let scores = {};
+            
+            // Calculate scores for each mood
+            Object.keys(moodKeywords).forEach(mood => {
+                scores[mood] = 0;
+                moodKeywords[mood].forEach(keyword => {
+                    if (lowerText.includes(keyword)) {
+                        scores[mood]++;
+                    }
+                });
+            });
+
+            // Find the mood with the highest score
+            let dominantMood = 'calm'; // default
+            let maxScore = 0;
+            
+            Object.keys(scores).forEach(mood => {
+                if (scores[mood] > maxScore) {
+                    maxScore = scores[mood];
+                    dominantMood = mood;
+                }
+            });
+
+            // If no keywords found, analyze general sentiment
+            if (maxScore === 0) {
+                if (lowerText.includes('!') || lowerText.length > 100) {
+                    dominantMood = 'excited';
+                } else if (lowerText.includes('?') || lowerText.includes('maybe') || lowerText.includes('not sure')) {
+                    dominantMood = 'anxious';
+                } else {
+                    dominantMood = 'calm';
+                }
+            }
+
+            return dominantMood;
+        }
+
+        // Generate color palette
+        function generateColorPalette(mood) {
+            const colors = moodData[mood].colors;
+            const paletteHTML = colors.map(color => 
+                `<div class="w-20 h-20 rounded-full color-pulse shadow-lg" style="background-color: ${color}"></div>`
+            ).join('');
+            
+            document.getElementById('colorPalette').innerHTML = paletteHTML;
+        }
+
+        // Generate emoji expression
+        function generateEmojiMash(mood) {
+            const emojis = moodData[mood].emojis;
+            const emojiHTML = emojis.map(emoji => 
+                `<span class="emoji-float">${emoji}</span>`
+            ).join('');
+            
+            document.getElementById('emojiMash').innerHTML = emojiHTML;
+        }
+
+        // Generate keywords
+        function generateKeywords(mood) {
+            const keywords = moodData[mood].keywords;
+            const keywordsHTML = keywords.map(keyword => 
+                `<span class="bg-white/20 text-white px-4 py-2 rounded-full text-sm font-medium border border-white/30">${keyword}</span>`
+            ).join('');
+            
+            document.getElementById('keywords').innerHTML = keywordsHTML;
+        }
+
+        // Generate quote
+        function generateQuote(mood) {
+            const quotes = moodData[mood].quotes;
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            
+            document.getElementById('quoteText').textContent = `"${randomQuote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `— ${randomQuote.author}`;
+        }
+
+        // Main generation function
+        function generateMoodBoard() {
+            const moodText = document.getElementById('moodInput').value.trim();
+            
+            if (!moodText) {
+                alert('Please share how you\'re feeling first!');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('moodBoard').classList.add('hidden');
+
+            // Simulate processing time
+            setTimeout(() => {
+                const mood = analyzeMood(moodText);
+                
+                // Generate all components
+                generateColorPalette(mood);
+                generateEmojiMash(mood);
+                generateKeywords(mood);
+                generateQuote(mood);
+                
+                // Show results
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('moodBoard').classList.remove('hidden');
+                
+                // Scroll to results
+                document.getElementById('moodBoard').scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        }
+
+        // Event listeners
+        document.getElementById('generateBtn').addEventListener('click', generateMoodBoard);
+        
+        document.getElementById('newMoodBtn').addEventListener('click', () => {
+            document.getElementById('moodInput').value = '';
+            document.getElementById('moodBoard').classList.add('hidden');
+            document.getElementById('moodInput').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            const moodText = document.getElementById('moodInput').value;
+            const shareText = `I just created my MoodBoard on MoodBoard.AI! 🧠✨\n\nMy mood: "${moodText}"\n\nTry it yourself!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My MoodBoard.AI Creation',
+                    text: shareText
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Mood shared to clipboard! 📋');
+                });
+            }
+        });
+
+        // Enter key support
+        document.getElementById('moodInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateMoodBoard();
+            }
+        });
+
+        // Focus on input when page loads
+        window.addEventListener('load', () => {
+            document.getElementById('moodInput').focus();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b024f1c2410029',t:'MTc1NDUwMDE5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
